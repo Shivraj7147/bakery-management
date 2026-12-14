@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Manage Orders{% endblock %}
+{% block adminbar %}{% set active = 'orders' %}{% include "admin/_bar.html" %}{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="toolbar"><h1>Orders</h1></div>
+  <div class="chips">
+    <a class="chip {{ 'active' if not selected }}" href="{{ url_for('admin_orders') }}">All</a>
+    {% for s in statuses %}
+      <a class="chip {{ 'active' if selected == s }}" href="{{ url_for('admin_orders', status=s) }}">{{ s }}</a>
+    {% endfor %}
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Order</th><th>Customer</th><th>Placed</th><th>Delivery</th><th>Total</th><th>Payment</th><th>Status</th><th>Update</th></tr></thead>
+      <tbody>
+      {% for o in orders %}
+        <tr>
+          <td><a href="{{ url_for('order_detail', order_id=o.order_id) }}"><strong>#{{ o.order_id }}</strong></a></td>
+          <td>{{ o.full_name }}</td>
+          <td>{{ o.order_date.strftime('%d %b %Y') }}</td>
+          <td>{{ o.delivery_date.strftime('%d %b') if o.delivery_date else '-' }}</td>
+          <td>&#8377;{{ '%.2f'|format(o.total_amount) }}</td>
+          <td>{{ o.method }} <span class="badge {{ o.pay_status }}">{{ o.pay_status }}</span></td>
+          <td><span class="badge {{ o.status.split(' ')[0] }}">{{ o.status }}</span></td>
+          <td>
+            {% if o.status != 'Cancelled' %}
+            <form class="status-form" method="post" action="{{ url_for('admin_order_status', order_id=o.order_id) }}">
+              <select name="status">{% for s in statuses %}<option {{ 'selected' if s == o.status }}>{{ s }}</option>{% endfor %}</select>
+              <button class="btn btn-sm btn-dark" type="submit">Set</button>
+            </form>
+            {% else %}<span class="muted">-</span>{% endif %}
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="8" class="muted center">No orders found.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

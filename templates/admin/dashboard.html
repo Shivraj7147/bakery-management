@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block adminbar %}{% set active = 'dashboard' %}{% include "admin/_bar.html" %}{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-head"><h1>Dashboard</h1><p class="muted">Overview of your bakery</p></div>
+
+  <div class="stats">
+    <div class="stat"><div class="num">{{ stats.orders_total }}</div><div class="lbl">Total orders</div></div>
+    <div class="stat"><div class="num">{{ stats.orders_pending }}</div><div class="lbl">Pending orders</div></div>
+    <div class="stat"><div class="num">&#8377;{{ '{:,.0f}'.format(stats.revenue) }}</div><div class="lbl">Revenue</div></div>
+    <div class="stat"><div class="num">{{ stats.customers }}</div><div class="lbl">Customers</div></div>
+    <div class="stat"><div class="num">{{ stats.products }}</div><div class="lbl">Products</div></div>
+  </div>
+
+  <div class="panels">
+    <div class="panel">
+      <h3>Revenue &mdash; last days</h3>
+      {% if daily %}
+        {% set mx = (daily | map(attribute='revenue') | map('float') | max) or 1 %}
+        <div class="bars">
+          {% for d in daily %}
+            <div class="bar-col">
+              <span class="bar-val">&#8377;{{ '{:,.0f}'.format(d.revenue) }}</span>
+              <div class="bar" style="height: {{ (d.revenue|float / mx * 100)|round|int }}%"></div>
+              <span class="bar-lbl">{{ d.sale_date.strftime('%d %b') }}</span>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}<p class="muted">No sales yet.</p>{% endif %}
+    </div>
+
+    <div class="panel">
+      <h3>Best sellers</h3>
+      <ul class="list-plain">
+        {% for t in top %}
+          <li><span>{{ t.name }}</span><strong>{{ t.units_sold }} sold</strong></li>
+        {% else %}<li class="muted">No sales yet.</li>{% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  <div class="panels">
+    <div class="panel">
+      <h3>Recent orders</h3>
+      <ul class="list-plain">
+        {% for o in recent %}
+          <li><span><a href="{{ url_for('order_detail', order_id=o.order_id) }}">#{{ o.order_id }}</a> &middot; {{ o.full_name }}</span>
+              <span><span class="badge {{ o.status.split(' ')[0] }}">{{ o.status }}</span> &#8377;{{ '%.0f'|format(o.total_amount) }}</span></li>
+        {% else %}<li class="muted">No orders yet.</li>{% endfor %}
+      </ul>
+    </div>
+
+    <div class="panel">
+      <h3>Low stock alerts</h3>
+      <ul class="list-plain">
+        {% for p in low_products %}
+          <li><span>{{ p.name }} <span class="muted">(product)</span></span><span class="low">{{ p.stock_qty }} left</span></li>
+        {% endfor %}
+        {% for i in low_ingredients %}
+          <li><span>{{ i.name }} <span class="muted">(ingredient)</span></span><span class="low">{{ i.stock_qty }} {{ i.unit }}</span></li>
+        {% endfor %}
+        {% if not low_products and not low_ingredients %}<li class="muted">Everything is well stocked.</li>{% endif %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

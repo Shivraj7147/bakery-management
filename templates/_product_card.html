@@ -1,0 +1,22 @@
+<article class="card">
+  <a href="{{ url_for('product_detail', product_id=p.product_id) }}">
+    <img class="card-img" loading="lazy" alt="{{ p.name }}"
+         src="{{ p.image_url or 'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=600' }}">
+  </a>
+  <div class="card-body">
+    <span class="card-cat">{{ p.category }}</span>
+    <h3 class="card-title"><a href="{{ url_for('product_detail', product_id=p.product_id) }}">{{ p.name }}</a></h3>
+    <p class="card-desc">{{ (p.description or '')[:70] }}{% if p.description and p.description|length > 70 %}&hellip;{% endif %}</p>
+    <div class="card-foot">
+      <span class="price">&#8377;{{ '%.2f'|format(p.price) }}</span>
+      {% if p.stock_qty == 0 %}
+        <span class="tag-out">Sold out</span>
+      {% else %}
+        {% if p.stock_qty <= 5 %}<span class="tag-low">Only {{ p.stock_qty }} left</span>{% endif %}
+        <form method="post" action="{{ url_for('cart_add', product_id=p.product_id) }}">
+          <button class="btn btn-sm" type="submit">Add</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+</article>

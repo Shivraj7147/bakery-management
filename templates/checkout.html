@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Checkout - Sweet Crumbs{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-head"><h1>Checkout</h1></div>
+  <form method="post" class="two-col">
+    <div class="form-card">
+      <h3 style="margin-bottom:1rem">Delivery details</h3>
+      <div class="field"><label>Delivery address</label>
+        <textarea name="address" rows="3" required>{{ request.form.get('address') or user.address or '' }}</textarea></div>
+      <div class="row2">
+        <div class="field"><label>Delivery date</label>
+          <input type="date" name="delivery_date" min="{{ min_date }}" value="{{ request.form.get('delivery_date') or min_date }}" required></div>
+        <div class="field"><label>Payment method</label>
+          <select name="payment_method" required>
+            <option>Cash on Delivery</option><option>UPI</option><option>Card</option>
+          </select></div>
+      </div>
+      <div class="field"><label>Message / special instructions (optional)</label>
+        <input name="notes" maxlength="255" placeholder="e.g. Write 'Happy Birthday Riya' on the cake"></div>
+      <p class="muted" style="font-size:.85rem">Demo project: UPI / Card are recorded as paid without contacting a real payment gateway.</p>
+    </div>
+
+    <aside class="summary">
+      <h3>Your order</h3>
+      {% for it in items %}
+        <div class="sum-row"><span>{{ it.product.name }} &times; {{ it.qty }}</span><span>&#8377;{{ '%.2f'|format(it.line_total) }}</span></div>
+      {% endfor %}
+      <div class="sum-row" style="border-top:1px solid var(--line);margin-top:.5rem"><span>Subtotal</span><span>&#8377;{{ '%.2f'|format(subtotal) }}</span></div>
+      <div class="sum-row"><span>Delivery</span><span>{% if fee == 0 %}FREE{% else %}&#8377;{{ '%.2f'|format(fee) }}{% endif %}</span></div>
+      <div class="sum-row total"><span>Total</span><span>&#8377;{{ '%.2f'|format(total) }}</span></div>
+      <button class="btn btn-block mt" type="submit">Place Order</button>
+    </aside>
+  </form>
+</div>
+{% endblock %}

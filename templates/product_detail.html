@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}{{ p.name }} - Sweet Crumbs{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="detail">
+    <img alt="{{ p.name }}" src="{{ p.image_url or 'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=800' }}">
+    <div>
+      <span class="card-cat">{{ p.category }}</span>
+      <h1>{{ p.name }}</h1>
+      {% if avg %}
+        <div><span class="stars">{{ '★' * avg|round|int }}{{ '☆' * (5 - avg|round|int) }}</span>
+        <span class="muted">{{ avg }} / 5 ({{ reviews|length }} review{{ '' if reviews|length == 1 else 's' }})</span></div>
+      {% endif %}
+      <span class="price">&#8377;{{ '%.2f'|format(p.price) }}</span>
+      <p>{{ p.description }}</p>
+
+      {% if p.is_available and p.stock_qty > 0 %}
+        <p class="muted mt">{{ p.stock_qty }} in stock</p>
+        <form class="qty-row" method="post" action="{{ url_for('cart_add', product_id=p.product_id) }}">
+          <input type="number" name="qty" value="1" min="1" max="{{ p.stock_qty }}">
+          <button class="btn" type="submit">Add to Cart</button>
+        </form>
+      {% else %}
+        <p class="mt"><span class="tag-out">Currently unavailable</span></p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="panel" style="margin-bottom:2rem">
+    <h3>Customer reviews</h3>
+    {% for r in reviews %}
+      <div class="review">
+        <strong>{{ r.full_name }}</strong>
+        <span class="stars">{{ '★' * r.rating }}{{ '☆' * (5 - r.rating) }}</span>
+        <span class="muted">&middot; {{ r.created_at.strftime('%d %b %Y') }}</span>
+        {% if r.comment %}<p>{{ r.comment }}</p>{% endif %}
+      </div>
+    {% else %}
+      <p class="muted">No reviews yet.</p>
+    {% endfor %}
+
+    {% if can_review %}
+      <hr style="border:0;border-top:1px solid var(--line);margin:1.2rem 0">
+      <form method="post" action="{{ url_for('add_review', product_id=p.product_id) }}">
+        <div class="row2">
+          <div class="field"><label>Rating</label>
+            <select name="rating" required>
+              <option value="">Choose...</option>
+              {% for i in [5,4,3,2,1] %}<option value="{{ i }}">{{ i }} star{{ '' if i == 1 else 's' }}</option>{% endfor %}
+            </select></div>
+          <div class="field"><label>Comment</label><input name="comment" maxlength="500" placeholder="How did it taste?"></div>
+        </div>
+        <button class="btn btn-sm" type="submit">Submit review</button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

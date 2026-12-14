@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Ingredient Inventory{% endblock %}
+{% block adminbar %}{% set active = 'inventory' %}{% include "admin/_bar.html" %}{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="toolbar"><h1>Ingredient inventory</h1></div>
+  <div class="two-col">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Ingredient</th><th>In stock</th><th>Reorder at</th><th>Restock</th></tr></thead>
+        <tbody>
+        {% for i in items %}
+          <tr>
+            <td><strong>{{ i.name }}</strong></td>
+            <td class="{{ 'low' if i.stock_qty <= i.reorder_level }}">{{ i.stock_qty }} {{ i.unit }}{% if i.stock_qty <= i.reorder_level %} &#9888;{% endif %}</td>
+            <td>{{ i.reorder_level }} {{ i.unit }}</td>
+            <td>
+              <form class="qty-form" method="post">
+                <input type="hidden" name="action" value="restock">
+                <input type="hidden" name="ingredient_id" value="{{ i.ingredient_id }}">
+                <input type="number" step="0.01" min="0.01" name="amount" placeholder="+ qty" required>
+                <button class="btn btn-sm btn-dark" type="submit">Add</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <form class="form-card" method="post">
+      <input type="hidden" name="action" value="add">
+      <h3 style="margin-bottom:1rem">New ingredient</h3>
+      <div class="field"><label>Name</label><input name="name" required></div>
+      <div class="row2">
+        <div class="field"><label>Unit</label><input name="unit" placeholder="kg / litre / pcs" required></div>
+        <div class="field"><label>Opening stock</label><input type="number" step="0.01" min="0" name="stock_qty" value="0" required></div>
+      </div>
+      <div class="field"><label>Reorder level</label><input type="number" step="0.01" min="0" name="reorder_level" value="5" required></div>
+      <button class="btn" type="submit">Add ingredient</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

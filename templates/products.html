@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Our Bakes - Sweet Crumbs{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-head">
+    <h1>Our Bakes</h1>
+    <p class="muted">{{ items|length }} item{{ '' if items|length == 1 else 's' }} found</p>
+  </div>
+
+  <form class="search" method="get" action="{{ url_for('products') }}">
+    {% if selected %}<input type="hidden" name="category" value="{{ selected }}">{% endif %}
+    <input type="search" name="q" value="{{ q }}" placeholder="Search cakes, breads, cookies...">
+    <button class="btn" type="submit">Search</button>
+  </form>
+
+  <div class="chips">
+    <a class="chip {{ 'active' if not selected }}" href="{{ url_for('products') }}">All</a>
+    {% for c in categories %}
+      <a class="chip {{ 'active' if selected == c.category_id }}"
+         href="{{ url_for('products', category=c.category_id) }}">{{ c.name }}</a>
+    {% endfor %}
+  </div>
+
+  {% if items %}
+    <div class="grid">
+      {% for p in items %}
+        {% include "_product_card.html" %}
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty"><div class="big">🍰</div><h3>Nothing found</h3><p class="muted">Try a different search or category.</p></div>
+  {% endif %}
+</div>
+{% endblock %}

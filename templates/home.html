@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <div class="container">
+    <div>
+      <h1>Freshly baked, <em>delivered</em> to your door.</h1>
+      <p>Celebration cakes, warm breads, flaky pastries and cookies &mdash; made in small batches every morning with real butter and lots of love.</p>
+      <a class="btn" href="{{ url_for('products') }}">Order Now</a>
+      <a class="btn btn-outline" href="#categories">Browse Categories</a>
+    </div>
+    <img class="hero-img" alt="Fresh bakery goods"
+         src="https://images.unsplash.com/photo-1517433670267-08bbd4be890f?w=900">
+  </div>
+</section>
+
+<section class="section" id="categories">
+  <div class="container">
+    <h2 class="section-title">Shop by category</h2>
+    <p class="section-sub">Find exactly what you are craving.</p>
+    <div class="cat-tiles">
+      {% for c in categories %}
+        <a class="cat-tile" href="{{ url_for('products', category=c.category_id) }}">
+          {{ c.name }}<small>{{ c.description }}</small>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <h2 class="section-title">Fresh from the oven</h2>
+    <p class="section-sub">Our latest and most loved bakes.</p>
+    <div class="grid">
+      {% for p in featured %}
+        {% include "_product_card.html" %}
+      {% endfor %}
+    </div>
+    <p class="center mt"><a class="btn btn-outline" href="{{ url_for('products') }}">View all products</a></p>
+  </div>
+</section>
+{% endblock %}

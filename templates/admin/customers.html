@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Customers{% endblock %}
+{% block adminbar %}{% set active = 'customers' %}{% include "admin/_bar.html" %}{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="toolbar"><h1>Customers</h1></div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Joined</th><th>Orders</th><th>Total spent</th></tr></thead>
+      <tbody>
+      {% for r in rows %}
+        <tr>
+          <td><strong>{{ r.full_name }}</strong></td><td>{{ r.email }}</td><td>{{ r.phone or '-' }}</td>
+          <td>{{ r.created_at.strftime('%d %b %Y') }}</td><td>{{ r.orders_count }}</td>
+          <td>&#8377;{{ '{:,.2f}'.format(r.spent) }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="6" class="muted center">No customers yet.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

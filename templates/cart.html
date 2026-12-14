@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Your Cart - Sweet Crumbs{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-head"><h1>Your Cart</h1></div>
+
+  {% if items %}
+  <div class="two-col">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Product</th><th>Price</th><th>Quantity</th><th>Total</th><th></th></tr></thead>
+        <tbody>
+        {% for it in items %}
+          <tr>
+            <td><div style="display:flex;gap:.8rem;align-items:center">
+              <img class="thumb" alt="" src="{{ it.product.image_url or '' }}">
+              <a href="{{ url_for('product_detail', product_id=it.product.product_id) }}">{{ it.product.name }}</a>
+            </div></td>
+            <td>&#8377;{{ '%.2f'|format(it.product.price) }}</td>
+            <td>
+              <form class="qty-form" method="post" action="{{ url_for('cart_update', product_id=it.product.product_id) }}">
+                <input type="number" name="qty" value="{{ it.qty }}" min="0" max="{{ it.product.stock_qty }}">
+                <button class="btn btn-sm btn-outline" type="submit">Update</button>
+              </form>
+            </td>
+            <td><strong>&#8377;{{ '%.2f'|format(it.line_total) }}</strong></td>
+            <td>
+              <form method="post" action="{{ url_for('cart_remove', product_id=it.product.product_id) }}">
+                <button class="btn btn-sm btn-danger" type="submit">Remove</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <aside class="summary">
+      <h3>Order summary</h3>
+      <div class="sum-row"><span>Subtotal</span><span>&#8377;{{ '%.2f'|format(subtotal) }}</span></div>
+      <div class="sum-row"><span>Delivery</span><span>{% if fee == 0 %}FREE{% else %}&#8377;{{ '%.2f'|format(fee) }}{% endif %}</span></div>
+      {% if fee > 0 %}<p class="muted" style="font-size:.82rem">Free delivery on orders above &#8377;{{ '%.0f'|format(free_above) }}</p>{% endif %}
+      <div class="sum-row total"><span>Total</span><span>&#8377;{{ '%.2f'|format(total) }}</span></div>
+      <a class="btn btn-block mt" href="{{ url_for('checkout') }}">Proceed to Checkout</a>
+    </aside>
+  </div>
+  {% else %}
+    <div class="empty"><div class="big">🛒</div><h3>Your cart is empty</h3>
+      <p class="muted">Add something delicious from our bakery.</p>
+      <p class="mt"><a class="btn" href="{{ url_for('products') }}">Browse products</a></p></div>
+  {% endif %}
+</div>
+{% endblock %}

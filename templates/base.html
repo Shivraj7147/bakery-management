@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Sweet Crumbs Bakery{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header class="nav">
+    <div class="container">
+      <a class="brand" href="{{ url_for('home') }}">Sweet <span>Crumbs</span> 🥐</a>
+      <nav class="nav-links">
+        <a href="{{ url_for('home') }}">Home</a>
+        <a href="{{ url_for('products') }}">Our Bakes</a>
+        {% if session.get('user_id') %}
+          {% if session.get('role') == 'admin' %}
+            <a href="{{ url_for('admin_dashboard') }}">Admin Panel</a>
+          {% else %}
+            <a href="{{ url_for('my_orders') }}">My Orders</a>
+          {% endif %}
+          <span class="muted">Hi, {{ session.get('name') }}</span>
+          <a href="{{ url_for('logout') }}">Logout</a>
+        {% else %}
+          <a href="{{ url_for('login') }}">Login</a>
+          <a href="{{ url_for('register') }}">Register</a>
+        {% endif %}
+        {% if session.get('role') != 'admin' %}
+          <a class="cart-pill" href="{{ url_for('cart') }}">🛒 Cart ({{ cart_count }})</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  {% block adminbar %}{% endblock %}
+
+  <div class="container flashes">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, msg in messages %}
+        <div class="flash {{ category }}">{{ msg }}</div>
+      {% endfor %}
+    {% endwith %}
+  </div>
+
+  <main>{% block content %}{% endblock %}</main>
+
+  <footer>
+    <div class="container">
+      <strong>Sweet Crumbs Bakery</strong> &middot; Baked fresh every morning &middot;
+      Online Bakery Management System (Flask + MySQL)
+    </div>
+  </footer>
+</body>
+</html>

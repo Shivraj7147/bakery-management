@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Register - Sweet Crumbs{% endblock %}
+{% block content %}
+<div class="container auth-wrap">
+  <div class="form-card">
+    <h2 style="margin-bottom:.3rem">Create your account</h2>
+    <p class="muted" style="margin-bottom:1.5rem">Join Sweet Crumbs to order fresh bakes online.</p>
+    <form method="post">
+      <div class="field"><label>Full name</label><input name="full_name" required></div>
+      <div class="field"><label>Email</label><input type="email" name="email" required></div>
+      <div class="field"><label>Password (min 6 characters)</label><input type="password" name="password" minlength="6" required></div>
+      <div class="field"><label>Phone</label><input name="phone"></div>
+      <div class="field"><label>Default delivery address</label><textarea name="address" rows="2"></textarea></div>
+      <button class="btn btn-block" type="submit">Register</button>
+    </form>
+    <p class="center mt muted">Already registered? <a href="{{ url_for('login') }}">Log in</a></p>
+  </div>
+</div>
+{% endblock %}

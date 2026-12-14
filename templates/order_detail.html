@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Order #{{ order.order_id }} - Sweet Crumbs{% endblock %}
+{% block adminbar %}{% if session.get('role') == 'admin' %}{% set active = 'orders' %}{% include "admin/_bar.html" %}{% endif %}{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-head">
+    <h1>Order #{{ order.order_id }}</h1>
+    <p class="muted">Placed on {{ order.order_date.strftime('%d %b %Y, %I:%M %p') }}
+      {% if session.get('role') == 'admin' %}by {{ order.full_name }} ({{ order.email }}){% endif %}</p>
+  </div>
+
+  {% if order.status != 'Cancelled' %}
+    {% set flow = ['Pending','Confirmed','Baking','Out for Delivery','Delivered'] %}
+    {% set idx = flow.index(order.status) %}
+    <div class="timeline">
+      {% for s in flow %}
+        <div class="step {{ 'done' if loop.index0 < idx else ('current' if loop.index0 == idx else '') }}">{{ s }}</div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p><span class="badge Cancelled">This order was cancelled</span></p>
+  {% endif %}
+
+  <div class="two-col">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Item</th><th>Unit price</th><th>Qty</th><th>Subtotal</th></tr></thead>
+        <tbody>
+        {% for l in lines %}
+          <tr>
+            <td><div style="display:flex;gap:.8rem;align-items:center">
+              <img class="thumb" alt="" src="{{ l.image_url or '' }}">{{ l.name }}</div></td>
+            <td>&#8377;{{ '%.2f'|format(l.unit_price) }}</td>
+            <td>{{ l.quantity }}</td>
+            <td>&#8377;{{ '%.2f'|format(l.unit_price * l.quantity) }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <aside class="summary">
+      <h3>Details</h3>
+      <div class="sum-row"><span>Status</span><span class="badge {{ order.status.split(' ')[0] }}">{{ order.status }}</span></div>
+      <div class="sum-row"><span>Payment</span><span>{{ order.method }} <span class="badge {{ order.pay_status }}">{{ order.pay_status }}</span></span></div>
+      <div class="sum-row"><span>Delivery date</span><span>{{ order.delivery_date.strftime('%d %b %Y') if order.delivery_date else '-' }}</span></div>
+      <p class="muted" style="margin:.6rem 0"><strong>Address:</strong> {{ order.delivery_address }}</p>
+      {% if order.notes %}<p class="muted"><strong>Note:</strong> {{ order.notes }}</p>{% endif %}
+      <div class="sum-row total"><span>Total</span><span>&#8377;{{ '%.2f'|format(order.total_amount) }}</span></div>
+
+      {% if order.status == 'Pending' %}
+        <form method="post" action="{{ url_for('cancel_order', order_id=order.order_id) }}" onsubmit="return confirm('Cancel this order?')">
+          <button class="btn btn-danger btn-block mt" type="submit">Cancel order</button>
+        </form>
+      {% endif %}
+
+      {% if session.get('role') == 'admin' and order.status != 'Cancelled' %}
+        <form class="status-form mt" method="post" action="{{ url_for('admin_order_status', order_id=order.order_id) }}">
+          <select name="status">
+            {% for s in statuses %}<option {{ 'selected' if s == order.status }}>{{ s }}</option>{% endfor %}
+          </select>
+          <button class="btn btn-sm btn-dark" type="submit">Update</button>
+        </form>
+      {% endif %}
+    </aside>
+  </div>
+</div>
+{% endblock %}

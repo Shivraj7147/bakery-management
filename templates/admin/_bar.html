@@ -1,0 +1,10 @@
+<div class="admin-bar">
+  <div class="container">
+    <a class="{{ 'active' if active == 'dashboard' }}" href="{{ url_for('admin_dashboard') }}">Dashboard</a>
+    <a class="{{ 'active' if active == 'orders' }}" href="{{ url_for('admin_orders') }}">Orders</a>
+    <a class="{{ 'active' if active == 'products' }}" href="{{ url_for('admin_products') }}">Products</a>
+    <a class="{{ 'active' if active == 'categories' }}" href="{{ url_for('admin_categories') }}">Categories</a>
+    <a class="{{ 'active' if active == 'inventory' }}" href="{{ url_for('admin_inventory') }}">Ingredients</a>
+    <a class="{{ 'active' if active == 'customers' }}" href="{{ url_for('admin_customers') }}">Customers</a>
+  </div>
+</div>

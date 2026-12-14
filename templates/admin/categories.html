@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Manage Categories{% endblock %}
+{% block adminbar %}{% set active = 'categories' %}{% include "admin/_bar.html" %}{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="toolbar"><h1>Categories</h1></div>
+  <div class="two-col">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Name</th><th>Description</th><th>Products</th><th></th></tr></thead>
+        <tbody>
+        {% for c in cats %}
+          <tr>
+            <td><strong>{{ c.name }}</strong></td><td class="muted">{{ c.description }}</td><td>{{ c.product_count }}</td>
+            <td><form method="post" action="{{ url_for('admin_category_delete', category_id=c.category_id) }}" onsubmit="return confirm('Delete this category?')">
+              <button class="btn btn-sm btn-danger" type="submit">Delete</button></form></td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <form class="form-card" method="post">
+      <h3 style="margin-bottom:1rem">Add category</h3>
+      <div class="field"><label>Name</label><input name="name" required></div>
+      <div class="field"><label>Description</label><input name="description"></div>
+      <button class="btn" type="submit">Add</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}My Orders - Sweet Crumbs{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-head"><h1>My Orders</h1></div>
+  {% if orders %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Order</th><th>Placed on</th><th>Delivery</th><th>Total</th><th>Payment</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+      {% for o in orders %}
+        <tr>
+          <td><strong>#{{ o.order_id }}</strong></td>
+          <td>{{ o.order_date.strftime('%d %b %Y') }}</td>
+          <td>{{ o.delivery_date.strftime('%d %b %Y') if o.delivery_date else '-' }}</td>
+          <td>&#8377;{{ '%.2f'|format(o.total_amount) }}</td>
+          <td>{{ o.method }} <span class="badge {{ o.pay_status }}">{{ o.pay_status }}</span></td>
+          <td><span class="badge {{ o.status.split(' ')[0] }}">{{ o.status }}</span></td>
+          <td><a class="btn btn-sm btn-outline" href="{{ url_for('order_detail', order_id=o.order_id) }}">View</a></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <div class="empty"><div class="big">📦</div><h3>No orders yet</h3>
+      <p class="mt"><a class="btn" href="{{ url_for('products') }}">Start shopping</a></p></div>
+  {% endif %}
+</div>
+{% endblock %}
