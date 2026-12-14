@@ -10,10 +10,10 @@ class Config:
     SECRET_KEY = os.environ.get("SECRET_KEY", "change-this-secret-in-production")
 
     # MySQL connection settings
-    DB_HOST = os.environ.get("DB_HOST", "localhost")
-    DB_PORT = int(os.environ.get("DB_PORT", 3306))
-    DB_USER = os.environ.get("DB_USER", "root")
-    DB_PASSWORD = os.environ.get("DB_PASSWORD", "your_mysql_password")
+    DB_HOST = os.environ.get("DB_HOST", "gateway01.ap-southeast-1.prod.aws.tidbcloud.com")
+    DB_PORT = int(os.environ.get("DB_PORT", 4000))
+    DB_USER = os.environ.get("DB_USER", "Q3M2m3gVzudsYpc.root")
+    DB_PASSWORD = os.environ.get("DB_PASSWORD", "QTRPHLpyal6rBZ1N")
     DB_NAME = os.environ.get("DB_NAME", "bakery_db")
 
     # Default admin account created by init_db.py
